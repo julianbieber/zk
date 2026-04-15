@@ -30,6 +30,7 @@ func (cmd *Todo) Run(container *cli.Container) error {
 	if err != nil {
 		return err
 	}
+	findOpts.ExcludeHrefs = append(findOpts.ExcludeHrefs, "ai_tasks")
 	findOpts.Match = append(findOpts.Match, `- [ ]`)
 	findOpts.MatchStrategy = core.MatchStrategyExact
 
