@@ -18,6 +18,8 @@ $ zk --help
 >  graph    Produce a graph of the notes matching the given criteria.
 >  edit     Edit notes matching the given criteria.
 >  tag      Manage the note tags.
+>  link     Manage standalone bookmarks.
+>  todo     List the open TODOs found in the notes.
 >
 >Flags:
 >  -h, --help                 Show context-sensitive help.
