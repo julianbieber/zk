@@ -1,0 +1,75 @@
+$ cd blank
+
+$ echo -e "---\ntags: [project]\n---\n\n# Errands\n\n- [ ] Call the bank #work #urgent\n- [ ] Water the plants #home\n- [ ] Read a book\n- [x] Send the invoice #work\n\n#area" > errands.md
+$ echo -e "# Office\n\n- [ ] Book a room #work/berlin\n  - [ ] Order chairs #work, then desks\n- [ ] Fix issue #42 in [docs](page.md#work)" > office.md
+
+# All the open to-dos are listed without a tag.
+$ zk todo -q
+>[ ] Call the bank #work #urgent
+>    errands.md:7
+>[ ] Water the plants #home
+>    errands.md:8
+>[ ] Read a book
+>    errands.md:9
+>[ ] Book a room #work/berlin
+>    office.md:3
+>[ ] Order chairs #work, then desks
+>    office.md:4
+>[ ] Fix issue #42 in [docs](page.md#work)
+>    office.md:5
+
+# Filter by a tag.
+$ zk todo --tag work
+>[ ] Call the bank #work #urgent
+>    errands.md:7
+>[ ] Order chairs #work, then desks
+>    office.md:4
+2>
+2>Found 2 TODOs
+
+# Filter with multiple tags.
+$ zk todo -q --tag "work, urgent"
+>[ ] Call the bank #work #urgent
+>    errands.md:7
+
+# Filter with any of the given tags.
+$ zk todo -q --tag "urgent OR home"
+>[ ] Call the bank #work #urgent
+>    errands.md:7
+>[ ] Water the plants #home
+>    errands.md:8
+
+# Exclude to-dos with the given tag, keeping the other ones of the same note.
+$ zk todo -q --tag "NOT work*"
+>[ ] Water the plants #home
+>    errands.md:8
+>[ ] Read a book
+>    errands.md:9
+>[ ] Fix issue #42 in [docs](page.md#work)
+>    office.md:5
+
+# Filter by a tag prefix.
+$ zk todo -q --tag "work/*"
+>[ ] Book a room #work/berlin
+>    office.md:3
+
+# To-dos don't inherit the tags of their note.
+$ zk todo -q --tag "project OR area"
+
+# The limit counts only the notes with a matching to-do.
+$ zk todo -q --limit 1 --tag "work/berlin"
+>[ ] Book a room #work/berlin
+>    office.md:3
+
+# Named filters still select notes by their own tags.
+$ echo -e "[filter]\n projects = \"--tag project\"" > .zk/config.toml
+$ zk todo -q projects --tag work
+>[ ] Call the bank #work #urgent
+>    errands.md:7
+
+# Colon tags are supported when enabled.
+$ echo -e "- [ ] Plan the trip :travel:summer:" > trip.md
+$ echo -e "[format.markdown]\n colon-tags = true" > .zk/config.toml
+$ zk todo -q --tag travel
+>[ ] Plan the trip :travel:summer:
+>    trip.md:1

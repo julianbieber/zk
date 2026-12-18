@@ -30,7 +30,7 @@ var root struct {
 	Edit  cmd.Edit  `cmd group:"notes" help:"Edit notes matching the given criteria."`
 	Tag   cmd.Tag   `cmd group:"notes" help:"Manage the note tags."`
 	Link  cmd.Link  `cmd group:"notes" help:"Manage standalone bookmarks."`
-	Todo  cmd.Todo  `cmd group:"notes" help:"List notes marked as TODO."`
+	Todo  cmd.Todo  `cmd group:"notes" help:"List the open TODOs found in the notes."`
 
 	NotebookDir string  `type:path placeholder:PATH help:"Turn off notebook auto-discovery and set manually the notebook where commands are run."`
 	WorkingDir  string  `short:W type:path placeholder:PATH help:"Run as if zk was started in <PATH> instead of the current working directory."`
