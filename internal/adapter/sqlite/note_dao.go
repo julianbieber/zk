@@ -566,40 +566,19 @@ func (d *NoteDAO) findRows(opts core.NoteFindOpts, selection noteSelection) (*sq
 	}
 
 	if opts.Tags != nil {
-		separatorRegex := regexp.MustCompile(`(\ OR\ )|\|`)
-		for _, tagsArg := range opts.Tags {
-			tags := separatorRegex.Split(tagsArg, -1)
-
-			negate := false
+		filters, err := core.ParseTagFilters(opts.Tags)
+		if err != nil {
+			return nil, err
+		}
+		for _, filter := range filters {
 			globs := make([]string, 0)
-			for _, tag := range tags {
-				tag = strings.TrimSpace(tag)
-
-				if strings.HasPrefix(tag, "-") {
-					negate = true
-					tag = strings.TrimPrefix(tag, "-")
-				} else if strings.HasPrefix(tag, "NOT") {
-					negate = true
-					tag = strings.TrimPrefix(tag, "NOT")
-				}
-
-				tag = strings.TrimSpace(tag)
-				if len(tag) == 0 {
-					continue
-				}
+			for _, glob := range filter.Globs {
 				globs = append(globs, "t.name GLOB ?")
-				args = append(args, tag)
-			}
-
-			if len(globs) == 0 {
-				continue
-			}
-			if negate && len(globs) > 1 {
-				return nil, fmt.Errorf("cannot negate a tag in a OR group: %s", tagsArg)
+				args = append(args, glob)
 			}
 
 			expr := "n.id"
-			if negate {
+			if filter.Negate {
 				expr += " NOT"
 			}
 			expr += fmt.Sprintf(` IN (

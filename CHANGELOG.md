@@ -9,6 +9,8 @@ Format: `<description> (by <contributor>, <pr number>)`
 
 ### Added
 
+- Filter to-dos by the tags written on their line using `zk todo --tag`
+
 ### Fixed
 
 ...
